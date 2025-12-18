@@ -1,0 +1,6 @@
+@Trains.API_HostAddress = http://localhost:5195
+
+GET {{Trains.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
