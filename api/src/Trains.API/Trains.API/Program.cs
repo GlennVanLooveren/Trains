@@ -1,9 +1,9 @@
 using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using MediatR;
-using System.Runtime.CompilerServices;
 using Trains.API.Infra;
 using Trains.API.Trains;
+using Trains.API.Trains.Create;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +38,6 @@ app.UseHttpsRedirection();
 
 app.MapPost("/api/trains", (IMediator _med) =>
 {
-	
 	return _med.Send(new CreateTrainCommand("my first train"));
 });
 
