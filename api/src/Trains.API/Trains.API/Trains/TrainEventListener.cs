@@ -19,7 +19,6 @@ public class TrainEventListener<TEvent> : INotificationHandler<TEvent> where TEv
 		// project new state
 		var newState = _projector.Apply(oldState, notification);
 		// save new state
-
-		return;
+		await _repo.SaveState(newState);
 	}
 }

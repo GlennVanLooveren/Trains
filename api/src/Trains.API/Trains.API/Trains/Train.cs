@@ -7,7 +7,10 @@ public sealed class Train : AggregateRoot
 	public string Id { get; private set; }
 	public string Name { get; private set; }
 
-	private Train() { }
+	private Train()
+	{
+		Version = 0;
+	}
 
 	public static Train Create(string id, string name)
 	{
@@ -16,7 +19,7 @@ public sealed class Train : AggregateRoot
 		return train;
 	}
 
-	public static Train Rehydrate(List<IEvent> events)
+	public static Train Rehydrate(IEnumerable<IEvent> events)
 	{
 		var train = new Train();
 		train.Replay(events);
@@ -28,11 +31,13 @@ public sealed class Train : AggregateRoot
 		switch (@event)
 		{
 			case TrainCreated e:
+				if (Id != null)
+					throw new InvalidOperationException("you can't do that...");
 				Name = e.Name;
 				Id = e.TrainId;
 				break;
 			default:
-				break;
+				throw new InvalidOperationException($"Unhandled event of type {@event.GetType().Name}");
 		}
 	}
 }

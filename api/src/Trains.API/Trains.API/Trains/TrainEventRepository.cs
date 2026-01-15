@@ -1,8 +1,9 @@
-﻿using Trains.API.Infra;
+﻿using Trains.API.Domain;
+using Trains.API.Infra;
 
 namespace Trains.API.Trains;
 
-public class TrainEventRepository
+public sealed class TrainEventRepository
 {
 	private readonly EventStore _store;
 
@@ -26,9 +27,12 @@ public class TrainEventRepository
 		return train;
 	}
 
-	public async Task Save(Train train, int expectedVersion)
+	public async Task<IReadOnlyCollection<IEvent>> Save(Train train, int expectedVersion)
 	{
 		var pk = ToPartitionKey(train.Id);
-		await _store.AppendEvents(pk, expectedVersion, train.UncommittedEvents);
+		var events = train.UncommittedEvents.ToList();
+		await _store.AppendEvents(pk, expectedVersion, events);
+		train.ClearUncommittedEvents();
+		return events;
 	}
 }

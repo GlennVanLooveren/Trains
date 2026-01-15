@@ -11,25 +11,24 @@ public class CreateTrainCommandHandler : IRequestHandler<CreateTrainCommand, str
 	private readonly TrainEventRepository _repo;
 	private readonly IEventPublisher _publisher;
 
-	public CreateTrainCommandHandler(TrainEventRepository trainRepository, IMediator mediator, IEventPublisher pub)
+	public CreateTrainCommandHandler(TrainEventRepository trainRepository, IEventPublisher pub)
 	{
 		_repo = trainRepository;
 		_publisher = pub;
 	}
 
-	async Task<string> IRequestHandler<CreateTrainCommand, string>.Handle(CreateTrainCommand command, CancellationToken cancellationToken)
+	public async Task<string> Handle(CreateTrainCommand command, CancellationToken cancellationToken)
 	{
 		var id = Guid.NewGuid().ToString();
 		var train = Train.Create(id, command.Name);
 
-		await _repo.Save(train, 0);
+		var events = await _repo.Save(train, train.Version);
 		
-		foreach(IEvent e in train.UncommittedEvents)
+		foreach(IEvent e in events)
 		{
 			await _publisher.Publish(e);
 		}
 
-		train.ClearUncommittedEvents();
 		return id;
 	}
 }

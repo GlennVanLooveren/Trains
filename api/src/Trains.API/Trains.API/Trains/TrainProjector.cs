@@ -2,14 +2,16 @@
 
 public sealed class TrainProjector
 {
-	public TrainState Apply(TrainState oldState, ITrainEvent @event)
+	public TrainState Apply(TrainState? oldState, ITrainEvent @event)
 	{
-		switch (@event)
+		if (oldState == null && !(@event is TrainCreated))
+			throw new ArgumentException();
+		else if (oldState == null)
+			oldState = new TrainState();
+		return @event switch
 		{
-			case TrainCreated e:
-				return new TrainState { Id = e.TrainId, Name = e.Name };
-			default:
-				return oldState;
-		}
+			TrainCreated e => new TrainState { Id = e.TrainId, Name = e.Name },
+			_ => oldState
+		};
 	}
 }

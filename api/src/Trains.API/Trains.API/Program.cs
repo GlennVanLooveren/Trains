@@ -28,6 +28,8 @@ builder.Services.AddTransient<StateStore>();
 builder.Services.AddTransient<EventSerializer>();
 builder.Services.AddTransient<TrainEventRepository>();
 builder.Services.AddScoped<IEventPublisher, MediatrPublisher>();
+builder.Services.AddTransient<TrainStateRepository>();
+builder.Services.AddTransient<TrainProjector>();
 
 
 var app = builder.Build();

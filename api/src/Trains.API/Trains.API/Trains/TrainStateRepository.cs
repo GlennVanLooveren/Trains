@@ -14,7 +14,7 @@ public class TrainStateRepository
 	{
 		var pk = GetPkFromId(id);
 		var response =  await _store.GetById(pk);
-		if (response == null) return null;
+		if (response.Count == 0) return null;
 		return new TrainState 
 		{ 
 			Id = GetIdFromPk(response["pk"].S),
